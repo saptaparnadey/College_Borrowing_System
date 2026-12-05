@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusShelf — College Item Borrowing System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">CS</div>
+            <div>
+                <h1>Saptaparna's CampusShelf</h1>
+                <p>College Item Borrowing System</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span id="dbStatus" class="status-pill status-checking">Checking DB...</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="stats-grid">
+            <div class="stat-card stat-indigo">
+                <span>Total Items</span>
+                <strong id="statTotal">0</strong>
+            </div>
+            <div class="stat-card stat-emerald">
+                <span>Available</span>
+                <strong id="statAvailable">0</strong>
+            </div>
+            <div class="stat-card stat-amber">
+                <span>Borrowed</span>
+                <strong id="statBorrowed">0</strong>
+            </div>
+            <div class="stat-card stat-rose">
+                <span>Maintenance</span>
+                <strong id="statMaintenance">0</strong>
+            </div>
+            <div class="stat-card stat-sky">
+                <span>Unpaid Penalties</span>
+                <strong id="statPenalties">0</strong>
+            </div>
+        </section>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="shelves">Item Shelves</button>
+            <button class="tab-btn" data-tab="history">Borrow &amp; History</button>
+            <button class="tab-btn" data-tab="borrowers">Students &amp; Staff</button>
+            <button class="tab-btn" data-tab="penalties">Penalties &amp; Maintenance</button>
+        </nav>
+
+        <section id="tab-shelves" class="tab-panel active">
+            <div class="toolbar">
+                <div id="categoryFilters" class="filter-chips"></div>
+                <div class="toolbar-actions">
+                    <input type="text" id="searchInput" class="input" placeholder="Search item or tag...">
+                    <select id="statusFilter" class="input">
+                        <option value="All">All Status</option>
+                        <option value="Available">Available</option>
+                        <option value="Borrowed">Borrowed</option>
+                        <option value="Under Maintenance">Under Maintenance</option>
+                    </select>
+                    <button id="openAddItemBtn" class="btn btn-primary">+ Add Item</button>
+                </div>
+            </div>
+            <div id="shelvesContainer" class="shelves-wrapper"></div>
+        </section>
+
+        <section id="tab-history" class="tab-panel">
+            <div class="panel-header">
+                <h2>Borrowing &amp; Return Records</h2>
+                <span class="hint">Click Return Item to check in an item and auto-calculate late fees</span>
+            </div>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Item</th>
+                            <th>Borrower</th>
+                            <th>Issue Date</th>
+                            <th>Expected Return</th>
+                            <th>Actual Return</th>
+                            <th>Status</th>
+                            <th>Penalty</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-borrowers" class="tab-panel">
+            <div class="panel-header">
+                <h2>Students &amp; College Staff</h2>
+                <button id="openAddBorrowerBtn" class="btn btn-primary">+ Register Borrower</button>
+            </div>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Full Name</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody id="borrowersTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-penalties" class="tab-panel">
+            <div class="two-col">
+                <div>
+                    <div class="panel-header">
+                        <h2>Late Return Penalties</h2>
+                    </div>
+                    <div class="table-card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Borrower</th>
+                                    <th>Item</th>
+                                    <th>Days Late</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="penaltiesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <div class="panel-header">
+                        <h2>Maintenance Logs</h2>
+                        <button id="openMaintenanceBtn" class="btn btn-secondary">+ Send to Maintenance</button>
+                    </div>
+                    <div class="table-card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Issue</th>
+                                    <th>Start</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maintenanceTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="borrowModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>Borrow Item</h3>
+                <button class="close-btn" data-close="borrowModal">&times;</button>
+            </div>
+            <form id="borrowForm">
+                <input type="hidden" id="borrowItemId">
+                <p id="borrowItemTitle" class="modal-subtitle"></p>
+                <label>Select Student / Staff</label>
+                <select id="borrowerSelect" class="input" required></select>
+                <label>Issue Date</label>
+                <input type="date" id="issueDateInput" class="input" required>
+                <label>Expected Return Date</label>
+                <input type="date" id="expectedDateInput" class="input" required>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" data-close="borrowModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm Borrow</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="addItemModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>Add New Shelf Item</h3>
+                <button class="close-btn" data-close="addItemModal">&times;</button>
+            </div>
+            <form id="addItemForm">
+                <label>Asset Tag</label>
+                <input type="text" id="newAssetTag" class="input" placeholder="e.g. CHG-003" required>
+                <label>Item Name</label>
+                <input type="text" id="newItemName" class="input" placeholder="e.g. Baseus 100W Charger" required>
+                <label>Category</label>
+                <select id="newItemCategory" class="input" required></select>
+                <label>Shelf Row</label>
+                <input type="number" id="newShelfRow" class="input" min="1" max="10" value="1" required>
+                <label>Condition</label>
+                <select id="newItemCondition" class="input">
+                    <option value="New">New</option>
+                    <option value="Good" selected>Good</option>
+                    <option value="Fair">Fair</option>
+                </select>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" data-close="addItemModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="addBorrowerModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>Register Student or Staff</h3>
+                <button class="close-btn" data-close="addBorrowerModal">&times;</button>
+            </div>
+            <form id="addBorrowerForm">
+                <label>College ID Code</label>
+                <input type="text" id="newCollegeCode" class="input" placeholder="e.g. STU-2026-04" required>
+                <label>Full Name</label>
+                <input type="text" id="newFullName" class="input" placeholder="e.g. Diya Patel" required>
+                <label>Email</label>
+                <input type="email" id="newEmail" class="input" placeholder="diya.patel@college.edu" required>
+                <label>Phone</label>
+                <input type="text" id="newPhone" class="input" placeholder="9876543219" required>
+                <label>Role</label>
+                <select id="newBorrowerType" class="input">
+                    <option value="Student">Student</option>
+                    <option value="Staff">Staff</option>
+                </select>
+                <label>Department</label>
+                <select id="newDepartmentId" class="input" required></select>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" data-close="addBorrowerModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Borrower</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="maintenanceModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>Log Item Maintenance</h3>
+                <button class="close-btn" data-close="maintenanceModal">&times;</button>
+            </div>
+            <form id="maintenanceForm">
+                <label>Available Item</label>
+                <select id="maintenanceItemSelect" class="input" required></select>
+                <label>Issue Description</label>
+                <input type="text" id="maintenanceNoteInput" class="input" placeholder="e.g. Screen flicker check" required>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" data-close="maintenanceModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send to Maintenance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
